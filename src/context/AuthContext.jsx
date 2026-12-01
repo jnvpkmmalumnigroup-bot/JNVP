@@ -11,26 +11,23 @@ export function AuthProvider({ children, initialAuth = null }) {
 
   const token = session?.access_token ?? null;
 
-  const refreshProfile = useCallback(
-    async (accessToken = token) => {
-      if (!accessToken) {
+  const refreshProfile = useCallback(async (accessToken) => {
+    if (!accessToken) {
+      setProfile(null);
+      return null;
+    }
+    try {
+      const data = await api.getMyProfile(accessToken);
+      setProfile(data);
+      return data;
+    } catch (err) {
+      if (err.status === 404) {
         setProfile(null);
         return null;
       }
-      try {
-        const data = await api.getMyProfile(accessToken);
-        setProfile(data);
-        return data;
-      } catch (err) {
-        if (err.status === 404) {
-          setProfile(null);
-          return null;
-        }
-        return null;
-      }
-    },
-    [token]
-  );
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     if (initialAuth || !isSupabaseConfigured || !supabase) {
