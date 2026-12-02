@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Layout({ children }) {
@@ -7,6 +8,8 @@ export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const membersMenuRef = useRef(null);
 
   const isHome = location.pathname === '/';
   const isApproved = profile?.status === 'approved';
@@ -14,11 +17,80 @@ export default function Layout({ children }) {
     isApproved && ['batch_rep', 'office_bearer', 'super_admin'].includes(profile?.role);
   const isAdmin = isApproved && ['office_bearer', 'super_admin'].includes(profile?.role);
 
+  useEffect(() => {
+    setMenuOpen(false);
+    setMobileNavOpen(false);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (membersMenuRef.current && !membersMenuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setMobileNavOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const handleSignOut = async () => {
     setMenuOpen(false);
+    setMobileNavOpen(false);
     await signOut();
     navigate('/');
   };
+
+  const navItems = (
+    <>
+      <Link
+        to="/about"
+        className={`royal-nav-link ${location.pathname === '/about' ? 'active' : ''}`}
+      >
+        About
+      </Link>
+      {isHome ? (
+        <a href="#events" className="royal-nav-link">
+          Events
+        </a>
+      ) : (
+        <Link
+          to="/events"
+          className={`royal-nav-link ${location.pathname === '/events' ? 'active' : ''}`}
+        >
+          Events
+        </Link>
+      )}
+      <Link
+        to="/announcements"
+        className={`royal-nav-link ${location.pathname === '/announcements' ? 'active' : ''}`}
+      >
+        Announcements
+      </Link>
+      {isHome ? (
+        <>
+          <a href="#gallery" className="royal-nav-link">
+            Gallery
+          </a>
+          <a href="#contact" className="royal-nav-link">
+            Contact Us
+          </a>
+        </>
+      ) : (
+        <Link to="/#contact" className="royal-nav-link">
+          Contact Us
+        </Link>
+      )}
+    </>
+  );
 
   return (
     <div className="app-shell">
@@ -57,127 +129,111 @@ export default function Layout({ children }) {
             </div>
           </Link>
 
-          <nav className="royal-nav-links" aria-label="Main Navigation">
-            <Link
-              to="/about"
-              className={`royal-nav-link ${location.pathname === '/about' ? 'active' : ''}`}
-            >
-              About
-            </Link>
-            {isHome ? (
-              <a href="#events" className="royal-nav-link">
-                Events
-              </a>
-            ) : (
-              <Link
-                to="/events"
-                className={`royal-nav-link ${location.pathname === '/events' ? 'active' : ''}`}
-              >
-                Events
-              </Link>
-            )}
-            <Link
-              to="/announcements"
-              className={`royal-nav-link ${location.pathname === '/announcements' ? 'active' : ''}`}
-            >
-              Announcements
-            </Link>
-            {isHome ? (
-              <>
-                <a href="#gallery" className="royal-nav-link">
-                  Gallery
-                </a>
-                <a href="#contact" className="royal-nav-link">
-                  Contact Us
-                </a>
-              </>
-            ) : (
-              <Link to="/#contact" className="royal-nav-link">
-                Contact Us
-              </Link>
-            )}
+          <nav className="royal-nav-links desktop-nav-links" aria-label="Main Navigation">
+            {navItems}
           </nav>
 
-          {/* Auth-Aware Members Portal Navigation */}
-          <div className="navbar-right-actions members-menu-wrap">
-            {!user ? (
-              <Link
-                to="/login"
-                className="members-top-btn"
-                aria-label="Members Portal Sign In"
-              >
-                <span className="members-avatar-ring">
-                  <svg
-                    width="19"
-                    height="19"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                </span>
-                <span className="members-top-label">Members</span>
-              </Link>
-            ) : (
-              <>
-                <button
-                  type="button"
+          {/* Right Actions: Auth-Aware Members + Mobile Hamburger */}
+          <div className="navbar-right-actions" ref={membersMenuRef}>
+            <div className="members-menu-wrap">
+              {!user ? (
+                <Link
+                  to="/login"
                   className="members-top-btn"
-                  onClick={() => setMenuOpen((prev) => !prev)}
-                  aria-expanded={menuOpen}
-                  aria-label="Members Menu"
+                  aria-label="Members Portal Sign In"
                 >
                   <span className="members-avatar-ring">
-                    {(profile?.full_name || user.email || 'A').charAt(0).toUpperCase()}
-                  </span>
-                  <span className="members-top-label">
-                    {profile?.full_name?.split(' ')[0] || 'Member'}
-                  </span>
-                </button>
-                {menuOpen && (
-                  <div className="members-dropdown" role="menu">
-                    {isApproved && (
-                      <Link to="/directory" onClick={() => setMenuOpen(false)}>
-                        Alumni Directory
-                      </Link>
-                    )}
-                    <Link
-                      to={profile ? '/profile' : '/onboarding'}
-                      onClick={() => setMenuOpen(false)}
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {profile ? 'My Profile' : 'Complete Onboarding'}
-                    </Link>
-                    {profile?.status === 'pending' && (
-                      <Link to="/pending" onClick={() => setMenuOpen(false)}>
-                        Verification Status
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <span className="members-top-label">Members</span>
+                </Link>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="members-top-btn"
+                    onClick={() => setMenuOpen((prev) => !prev)}
+                    aria-expanded={menuOpen}
+                    aria-label="Members Menu"
+                  >
+                    <span className="members-avatar-ring">
+                      {(profile?.full_name || user.email || 'A').charAt(0).toUpperCase()}
+                    </span>
+                    <span className="members-top-label">
+                      {profile?.full_name?.split(' ')[0] || 'Member'}
+                    </span>
+                  </button>
+                  {menuOpen && (
+                    <div className="members-dropdown" role="menu">
+                      {isApproved && (
+                        <Link to="/directory" onClick={() => setMenuOpen(false)}>
+                          Alumni Directory
+                        </Link>
+                      )}
+                      <Link
+                        to={profile ? '/profile' : '/onboarding'}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {profile ? 'My Profile' : 'Complete Onboarding'}
                       </Link>
-                    )}
-                    {canApprove && (
-                      <Link to="/approvals" onClick={() => setMenuOpen(false)}>
-                        Approval Queue
-                      </Link>
-                    )}
-                    {isAdmin && (
-                      <Link to="/admin" onClick={() => setMenuOpen(false)}>
-                        Committee Admin
-                      </Link>
-                    )}
-                    <button type="button" onClick={handleSignOut}>
-                      Sign Out
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
+                      {profile?.status === 'pending' && (
+                        <Link to="/pending" onClick={() => setMenuOpen(false)}>
+                          Verification Status
+                        </Link>
+                      )}
+                      {canApprove && (
+                        <Link to="/approvals" onClick={() => setMenuOpen(false)}>
+                          Approval Queue
+                        </Link>
+                      )}
+                      {isAdmin && (
+                        <Link to="/admin" onClick={() => setMenuOpen(false)}>
+                          Committee Admin
+                        </Link>
+                      )}
+                      <button type="button" className="dropdown-signout" onClick={handleSignOut}>
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+            >
+              {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
           </div>
         </div>
+
+        {/* Sleek Mobile Navigation Drawer */}
+        {mobileNavOpen && (
+          <nav className="mobile-nav-drawer" aria-label="Mobile Navigation">
+            <div className="mobile-nav-links" onClick={() => setMobileNavOpen(false)}>
+              {navItems}
+            </div>
+          </nav>
+        )}
       </header>
 
       {children}
