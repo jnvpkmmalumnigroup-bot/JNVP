@@ -589,7 +589,7 @@ export default function HomePage() {
                     <div>
                       <span className="contact-label">Alumni Helpdesk Phone</span>
                       <h4>
-                        <a href="tel:+918742273025">+91 87422 73025</a>
+                        <a href="tel:+918172816169">+91 81728 16169</a>
                       </h4>
                       <p>Available for alumni event &amp; registration assistance</p>
                     </div>
@@ -600,7 +600,7 @@ export default function HomePage() {
                     <div>
                       <span className="contact-label">Official Email</span>
                       <h4>
-                        <a href="mailto:jnvpkmmalumni@gmail.com">jnvpkmmalumni@gmail.com</a>
+                        <a href="mailto:jnvpkmmalumnigroup@gmail.com">jnvpkmmalumnigroup@gmail.com</a>
                       </h4>
                       <p>Write to the association executive committee</p>
                     </div>

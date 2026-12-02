@@ -87,8 +87,8 @@ describe('Baseline Regression Suite — Existing JNVP Landing Page', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText('+91 87422 73025')).toBeInTheDocument();
-    expect(screen.getByText('jnvpkmmalumni@gmail.com')).toBeInTheDocument();
+    expect(screen.getByText('+91 81728 16169')).toBeInTheDocument();
+    expect(screen.getByText('jnvpkmmalumnigroup@gmail.com')).toBeInTheDocument();
     expect(screen.getByText(/Palair Village, Kusumanchi Mandal/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Your Name/i), 'Dinesh Pallepogu');

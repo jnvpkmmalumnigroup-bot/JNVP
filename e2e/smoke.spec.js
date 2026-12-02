@@ -10,8 +10,8 @@ test.describe('JNVP Alumni Association — E2E Smoke Suite', () => {
     await expect(page.getByText('2500+')).toBeVisible();
     await expect(page.getByText('JNVP Palair Alumni Meet').first()).toBeVisible();
     await expect(page.getByText('JNVP Heritage Campus Run')).toBeVisible();
-    await expect(page.getByText('+91 87422 73025')).toBeVisible();
-    await expect(page.getByText('jnvpkmmalumni@gmail.com')).toBeVisible();
+    await expect(page.getByText('+91 81728 16169')).toBeVisible();
+    await expect(page.getByText('jnvpkmmalumnigroup@gmail.com')).toBeVisible();
   });
 
   test('navigates across About, Announcements, Login, Privacy, and 404 routes', async ({

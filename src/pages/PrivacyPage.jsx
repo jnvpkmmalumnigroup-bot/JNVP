@@ -54,7 +54,7 @@ export default function PrivacyPage() {
           <Link to="/profile" style={{ textDecoration: 'underline', color: 'var(--jnv-navy-700)' }}>
             My Profile
           </Link>
-          , or by writing to <a href="mailto:jnvpkmmalumni@gmail.com">jnvpkmmalumni@gmail.com</a>.
+          , or by writing to <a href="mailto:jnvpkmmalumnigroup@gmail.com">jnvpkmmalumnigroup@gmail.com</a>.
         </p>
       </div>
     </main>
