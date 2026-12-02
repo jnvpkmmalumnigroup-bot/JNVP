@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { BATCH_YEARS, HOUSES } from '../data/seedData';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function OnboardingPage() {
-  const { token, user, setProfile } = useAuth();
+  const { token, user, profile, loading, setProfile } = useAuth();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
@@ -65,6 +65,24 @@ export default function OnboardingPage() {
     }
   };
 
+  if (loading) {
+    return (
+      <main className="portal-page">
+        <div className="portal-card portal-card-narrow" style={{ textAlign: 'center' }}>
+          <p style={{ color: 'var(--text-body)' }}>Loading your alumni profile...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (profile?.status === 'approved') {
+    return <Navigate to="/directory" replace />;
+  }
+
+  if (profile?.status === 'pending') {
+    return <Navigate to="/pending" replace />;
+  }
+
   return (
     <main className="portal-page">
       <div className="portal-card portal-card-narrow">
@@ -111,7 +129,7 @@ export default function OnboardingPage() {
                   >
                     {BATCH_YEARS.map((yr) => (
                       <option key={yr} value={yr}>
-                        {yr} (Batch {yr - 1990})
+                        {yr} (Batch {yr - 1986})
                       </option>
                     ))}
                   </select>

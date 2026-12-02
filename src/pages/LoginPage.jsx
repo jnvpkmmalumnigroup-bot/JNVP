@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { signInWithGoogle, signInWithMagicLink } = useAuth();
+  const { user, profile, loading, signInWithGoogle, signInWithMagicLink } = useAuth();
   const [email, setEmail] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (!loading && user) {
+    if (profile?.status === 'approved') return <Navigate to="/directory" replace />;
+    if (profile?.status === 'pending') return <Navigate to="/pending" replace />;
+    return <Navigate to="/onboarding" replace />;
+  }
 
   const handleGoogle = async () => {
     setErrorMessage('');

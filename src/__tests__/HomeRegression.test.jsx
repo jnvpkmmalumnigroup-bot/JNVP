@@ -16,7 +16,7 @@ describe('Baseline Regression Suite — Existing JNVP Landing Page', () => {
     expect(screen.getByText(/Connect.*Collaborate.*Contribute/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: /Together Forever/i })).toBeInTheDocument();
     expect(screen.getByText('2500+')).toBeInTheDocument();
-    expect(screen.getByText('1991')).toBeInTheDocument();
+    expect(screen.getByText('1987')).toBeInTheDocument();
     expect(screen.getByText('Across India')).toBeInTheDocument();
     expect(screen.getByText('One Family')).toBeInTheDocument();
     expect(screen.getByText('Upcoming Meet')).toBeInTheDocument();

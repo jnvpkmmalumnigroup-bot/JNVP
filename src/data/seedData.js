@@ -209,4 +209,4 @@ export const OFFICE_BEARERS = [
 
 export const HOUSES = ['Aravali', 'Nilgiri', 'Shivalik', 'Udaygiri'];
 
-export const BATCH_YEARS = Array.from({ length: 2026 - 1991 + 1 }, (_, i) => 1991 + i);
+export const BATCH_YEARS = Array.from({ length: 2026 - 1987 + 1 }, (_, i) => 1987 + i);

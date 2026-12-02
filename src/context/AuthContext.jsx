@@ -54,10 +54,14 @@ export function AuthProvider({ children, initialAuth = null }) {
       if (!mounted) return;
       setSession(nextSession);
       if (nextSession?.access_token) {
+        setLoading(true);
         api.health().catch(() => {});
-        refreshProfile(nextSession.access_token);
+        refreshProfile(nextSession.access_token).finally(() => {
+          if (mounted) setLoading(false);
+        });
       } else {
         setProfile(null);
+        setLoading(false);
       }
     });
 

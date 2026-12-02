@@ -193,7 +193,7 @@ export default function HomePage() {
                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                   </svg>
                 </div>
-                <strong>1991</strong>
+                <strong>1987</strong>
                 <span>Batch Onwards</span>
               </div>
 

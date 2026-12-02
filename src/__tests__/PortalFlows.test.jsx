@@ -186,6 +186,35 @@ describe('JNVP Portal Flows (Auth, Onboarding, Directory, Approvals, Events, Abo
     expect(screen.queryByText('Suresh Babu')).not.toBeInTheDocument();
   });
 
+  it('redirects approved admin/member away from /onboarding to /directory and includes 1987 batch', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ total: 0, page: 1, page_size: 12, items: [] })
+      })
+    );
+
+    const { unmount } = renderAt('/onboarding', {
+      session: { access_token: 'tok-admin', user: { id: 'adm1', email: 'admin@jnvp.org' } },
+      profile: {
+        id: 'adm1',
+        full_name: 'Admin User',
+        batch_year: 1987,
+        role: 'super_admin',
+        status: 'approved'
+      }
+    });
+    expect(await screen.findByRole('heading', { name: /Verified Alumni Directory/i })).toBeInTheDocument();
+    unmount();
+
+    renderAt('/onboarding', {
+      session: { access_token: 'tok-fresh', user: { id: 'u-87', email: 'b87@jnvp.org' } },
+      profile: null
+    });
+    expect(screen.getByRole('option', { name: /1987 \(Batch 1\)/i })).toBeInTheDocument();
+  });
+
   it('renders /about with Bye-Laws & Registration Certificate PDFs, /announcements, /privacy, and /404', () => {
     const { unmount } = renderAt('/about');
     expect(screen.getByRole('link', { name: /Bye-Laws/i })).toHaveAttribute(
