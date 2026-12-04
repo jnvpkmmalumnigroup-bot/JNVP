@@ -1,17 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Briefcase, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { BATCH_YEARS, HOUSES } from '../data/seedData';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
+function getInitials(name) {
+  return (name || 'A')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
+function formatClassOf(year) {
+  if (!year) return '';
+  return `Class of '${String(year).slice(-2)}`;
+}
+
 export default function DirectoryPage() {
   const { token, profile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(searchParams.get('q') || '');
   const [batchYear, setBatchYear] = useState('');
   const [house, setHouse] = useState('');
   const [city, setCity] = useState('');
@@ -55,7 +71,8 @@ export default function DirectoryPage() {
     return (
       <main className="portal-page">
         <div className="portal-card portal-card-narrow" style={{ textAlign: 'center' }}>
-          <h1>Alumni Directory</h1>
+          <span className="portal-badge">Members Only</span>
+          <h1 style={{ marginTop: '0.75rem', color: 'var(--jnv-navy-900)' }}>Alumni Directory</h1>
           <p style={{ margin: '0.75rem 0 1.25rem', color: 'var(--text-body)' }}>
             The JNVP Palair Alumni Directory is private and visible only to signed-in, approved
             alumni.
@@ -166,29 +183,66 @@ export default function DirectoryPage() {
         ) : (
           <div className="portal-grid-3">
             {items.map((person) => (
-              <article key={person.id} className="directory-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3>{person.full_name}</h3>
-                  <span className="portal-badge-navy portal-badge">Batch {person.batch_year}</span>
+              <article key={person.id} className="alumni-card">
+                <div className="alumni-card-top">
+                  <div className="alumni-avatar" aria-hidden="true">
+                    {person.photo_url ? (
+                      <img src={person.photo_url} alt={person.full_name} />
+                    ) : (
+                      getInitials(person.full_name)
+                    )}
+                  </div>
+                  <div className="alumni-identity">
+                    <h3>{person.full_name}</h3>
+                    <span className="class-of-badge">
+                      {formatClassOf(person.batch_year)}
+                      {person.house ? ` • ${person.house}` : ''}
+                    </span>
+                  </div>
                 </div>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                  {[person.house && `${person.house} House`, person.city, person.country]
-                    .filter(Boolean)
-                    .join(' • ')}
-                </p>
-                {(person.profession || person.company) && (
-                  <p style={{ fontSize: '0.92rem', color: 'var(--text-dark)', fontWeight: 500 }}>
-                    {[person.profession, person.company].filter(Boolean).join(' at ')}
-                  </p>
-                )}
+
+                <div className="alumni-meta-list">
+                  {(person.profession || person.company) && (
+                    <div className="alumni-meta-item">
+                      <Briefcase size={15} aria-hidden="true" />
+                      <span>{[person.profession, person.company].filter(Boolean).join(' at ')}</span>
+                    </div>
+                  )}
+                  {(person.city || person.country) && (
+                    <div className="alumni-meta-item">
+                      <MapPin size={15} aria-hidden="true" />
+                      <span>{[person.city, person.country].filter(Boolean).join(', ')}</span>
+                    </div>
+                  )}
+                </div>
+
                 {person.bio && (
                   <p style={{ fontSize: '0.86rem', color: 'var(--text-body)' }}>{person.bio}</p>
                 )}
-                <div style={{ marginTop: '0.35rem', fontSize: '0.84rem', color: 'var(--jnv-navy-700)' }}>
-                  {person.email && <div>Email: {person.email}</div>}
-                  {person.phone && <div>Phone: {person.phone}</div>}
+
+                <div className="alumni-connect-bar">
+                  {person.email && (
+                    <a href={`mailto:${person.email}`} className="btn-connect-chip">
+                      <Mail size={14} aria-hidden="true" /> Email
+                    </a>
+                  )}
+                  {person.phone && (
+                    <a href={`tel:${person.phone}`} className="btn-connect-chip">
+                      <Phone size={14} aria-hidden="true" /> Call
+                    </a>
+                  )}
                   {!person.email && !person.phone && (
-                    <span style={{ color: 'var(--text-muted)' }}>Contact details hidden by member</span>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        fontSize: '0.82rem',
+                        color: 'var(--text-muted)'
+                      }}
+                    >
+                      <ShieldCheck size={14} aria-hidden="true" /> Contact details hidden by member
+                    </span>
                   )}
                 </div>
               </article>

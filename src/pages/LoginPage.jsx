@@ -44,60 +44,87 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="portal-page">
-      <div className="portal-card portal-card-narrow">
-        <span className="portal-badge">Verified Alumni Access</span>
-        <h1 style={{ marginTop: '0.75rem', marginBottom: '0.4rem', color: 'var(--jnv-navy-900)' }}>
-          Sign In / Join JNVP Alumni
-        </h1>
-        <p style={{ color: 'var(--text-body)', marginBottom: '1.5rem' }}>
-          Sign in with Google (recommended — instant, zero email quota used) or request a one-time
-          Magic Link.
-        </p>
-
-        {errorMessage && <div className="portal-alert portal-alert-error">{errorMessage}</div>}
-        {statusMessage && <div className="portal-alert portal-alert-success">{statusMessage}</div>}
-
-        <button type="button" className="btn-google" onClick={handleGoogle}>
-          <span>G</span> Continue with Google (Recommended)
-        </button>
-
-        <div
-          style={{
-            textAlign: 'center',
-            margin: '1.25rem 0',
-            color: 'var(--text-muted)',
-            fontSize: '0.85rem',
-            fontWeight: 600
-          }}
-        >
-          — or sign in with Magic Link —
+    <main className="page-section">
+      <div className="container-md">
+        <div className="page-header">
+          <h1 className="page-title" style={{ fontSize: '1.5rem' }}>
+            Member sign in
+          </h1>
+          <p className="page-subtitle" style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
+            Welcome back to the JNV Palair alumni community.
+          </p>
         </div>
 
-        <form onSubmit={handleMagicLink}>
-          <div className="portal-field">
-            <label htmlFor="magicEmail">Email Address</label>
-            <input
-              id="magicEmail"
-              type="email"
-              className="portal-input"
-              placeholder="alumni@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <button type="submit" className="btn-gold-pill btn-full" disabled={submitting}>
-            {submitting ? 'Sending Magic Link...' : 'Send Magic Link →'}
-          </button>
-        </form>
+        <div className="surface-card">
+          {errorMessage && (
+            <div className="portal-alert portal-alert-error" style={{ marginBottom: '1rem' }}>
+              {errorMessage}
+            </div>
+          )}
+          {statusMessage && (
+            <div className="portal-alert portal-alert-success" style={{ marginBottom: '1rem' }}>
+              {statusMessage}
+            </div>
+          )}
 
-        <p style={{ marginTop: '1.25rem', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-          New alumni complete a quick profile reviewed by their Batch Representative. Read our{' '}
-          <Link to="/privacy" style={{ color: 'var(--jnv-navy-700)', textDecoration: 'underline' }}>
-            DPDP Act 2023 Privacy Notice
+          <button
+            type="button"
+            className="btn btn-outline btn-full"
+            onClick={handleGoogle}
+            style={{ marginBottom: '1rem' }}
+          >
+            <strong style={{ color: 'var(--navy-900)' }}>G</strong> Continue with Google
+          </button>
+
+          <div
+            style={{
+              textAlign: 'center',
+              margin: '0.75rem 0 1rem',
+              fontSize: '0.75rem',
+              color: 'var(--slate-500)',
+              fontWeight: 500
+            }}
+          >
+            or sign in with e-mail
+          </div>
+
+          <form onSubmit={handleMagicLink} className="form-stack">
+            <div>
+              <label htmlFor="magicEmail" className="label">
+                Email Address
+              </label>
+              <input
+                id="magicEmail"
+                type="email"
+                className="input"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn btn-navy btn-full" disabled={submitting}>
+              {submitting ? 'Sending Magic Link...' : 'Send Magic Link'}
+            </button>
+          </form>
+        </div>
+
+        <p
+          style={{
+            marginTop: '1.25rem',
+            textAlign: 'center',
+            fontSize: '0.875rem',
+            color: 'var(--slate-600)'
+          }}
+        >
+          New here?{' '}
+          <Link
+            to="/register"
+            style={{ fontWeight: 600, color: 'var(--navy-900)', textDecoration: 'underline' }}
+          >
+            Apply for membership
           </Link>
-          .
         </p>
       </div>
     </main>

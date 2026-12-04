@@ -1,8 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { Pin } from 'lucide-react';
 import { SEED_POSTS } from '../data/seedData';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+
+function formatDate(post) {
+  if (post.date_display) return post.date_display;
+  if (!post.published_at) return '';
+  return new Date(post.published_at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
 
 export default function AnnouncementsPage() {
   const { token, profile } = useAuth();
@@ -45,98 +56,99 @@ export default function AnnouncementsPage() {
   };
 
   return (
-    <main className="portal-page">
-      <div className="portal-hero-banner">
-        <div>
-          <h1>News &amp; Announcements</h1>
-          <p>
-            Official updates from the JNVP Palair Alumni Association Executive Committee.
+    <main className="page-section">
+      <div className="container-3xl">
+        <div className="page-header">
+          <h1 className="page-title">Association announcements</h1>
+          <p className="page-subtitle">
+            Official notices published by the association&apos;s office bearers.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
-          <a
-            href={import.meta.env.VITE_WHATSAPP_CHANNEL_URL || 'https://whatsapp.com/channel/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-gold-pill btn-sm"
-          >
-            Join WhatsApp Channel ↗
-          </a>
-          <a
-            href={import.meta.env.VITE_GOOGLE_GROUP_URL || 'https://groups.google.com/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-navy-outline"
-          >
-            Official Google Group ↗
-          </a>
+
+        {statusMsg && (
+          <div className="portal-alert portal-alert-success" style={{ marginBottom: '1rem' }}>
+            {statusMsg}
+          </div>
+        )}
+
+        {isOfficeBearer && (
+          <section className="surface-card" style={{ marginBottom: '1.5rem' }}>
+            <h2
+              style={{
+                fontSize: '1.0625rem',
+                fontWeight: 700,
+                color: 'var(--navy-900)',
+                marginBottom: '0.875rem'
+              }}
+            >
+              Publish official announcement
+            </h2>
+            <form onSubmit={handlePublish} className="form-stack">
+              <div>
+                <label htmlFor="postTitle" className="label">
+                  Title
+                </label>
+                <input
+                  id="postTitle"
+                  className="input"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="postSummary" className="label">
+                  Short summary
+                </label>
+                <input
+                  id="postSummary"
+                  className="input"
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="postMarkdown" className="label">
+                  Notice content (Markdown supported)
+                </label>
+                <textarea
+                  id="postMarkdown"
+                  rows="4"
+                  className="input"
+                  value={bodyMarkdown}
+                  onChange={(e) => setBodyMarkdown(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <button type="submit" className="btn btn-saffron">
+                  Publish announcement
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        <div className="compact-stack" style={{ gap: '1rem' }}>
+          {posts.map((post) => (
+            <article key={post.id} className="announcement-card">
+              <div className="announcement-badges">
+                <span className="badge-gold">Official announcement</span>
+                {post.pinned && (
+                  <span className="badge-navy">
+                    <Pin size={12} aria-hidden="true" /> Pinned
+                  </span>
+                )}
+              </div>
+              <h2 className="announcement-title">{post.title}</h2>
+              <p className="announcement-date">{formatDate(post)}</p>
+              <div className="announcement-body">
+                <ReactMarkdown>{post.body_markdown}</ReactMarkdown>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
-
-      {statusMsg && <div className="portal-alert portal-alert-success">{statusMsg}</div>}
-
-      {isOfficeBearer && (
-        <section className="portal-card">
-          <h2 style={{ color: 'var(--jnv-navy-900)', marginBottom: '0.75rem' }}>
-            Publish New Announcement (Markdown)
-          </h2>
-          <form onSubmit={handlePublish}>
-            <div className="portal-field">
-              <label htmlFor="postTitle">Title</label>
-              <input
-                id="postTitle"
-                className="portal-input"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-              />
-            </div>
-            <div className="portal-field">
-              <label htmlFor="postSummary">Short Summary</label>
-              <input
-                id="postSummary"
-                className="portal-input"
-                value={summary}
-                onChange={(e) => setSummary(e.target.value)}
-              />
-            </div>
-            <div className="portal-field">
-              <label htmlFor="postMarkdown">Markdown Content</label>
-              <textarea
-                id="postMarkdown"
-                rows="4"
-                className="portal-textarea"
-                value={bodyMarkdown}
-                onChange={(e) => setBodyMarkdown(e.target.value)}
-                required
-              />
-            </div>
-            <button type="submit" className="btn-gold-pill">
-              Publish Announcement &rarr;
-            </button>
-          </form>
-        </section>
-      )}
-
-      {posts.map((post) => (
-        <article key={post.id} className="portal-card">
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
-            {post.pinned && <span className="portal-badge">Pinned</span>}
-            <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              {new Date(post.published_at).toLocaleDateString()}
-            </span>
-          </div>
-          <h2 style={{ color: 'var(--jnv-navy-900)', marginBottom: '0.45rem' }}>{post.title}</h2>
-          {post.summary && (
-            <p style={{ fontWeight: 500, color: 'var(--jnv-navy-700)', marginBottom: '0.85rem' }}>
-              {post.summary}
-            </p>
-          )}
-          <div className="markdown-body">
-            <ReactMarkdown>{post.body_markdown}</ReactMarkdown>
-          </div>
-        </article>
-      ))}
     </main>
   );
 }

@@ -2,107 +2,148 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from '../App';
+import { MemoryRouter } from 'react-router-dom';
+import { AuthProvider } from '../context/AuthContext';
+import App, { AppRoutes } from '../App';
 
-describe('Baseline Regression Suite — Existing JNVP Landing Page', () => {
+function renderRoute(route) {
+  return render(
+    <AuthProvider initialAuth={null}>
+      <MemoryRouter initialEntries={[route]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AuthProvider>
+  );
+}
+
+describe('JNVP Alumni Portal — Reference UI Regression Suite', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('renders top identity strip, Royal Navy navbar, campus hero, and 4 stats', () => {
-    render(<App />);
-
-    expect(screen.getByText(/Connect.*Collaborate.*Contribute/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: /Together Forever/i })).toBeInTheDocument();
-    expect(screen.getByText('2500+')).toBeInTheDocument();
-    expect(screen.getByText('1987')).toBeInTheDocument();
-    expect(screen.getByText('Across India')).toBeInTheDocument();
-    expect(screen.getByText('One Family')).toBeInTheDocument();
-    expect(screen.getByText('Upcoming Meet')).toBeInTheDocument();
-  });
-
-  it('renders all 7 existing events, filters by category, and opens poster lightbox', async () => {
+  it('renders sticky header with 7 nav links, Sign in / Join CTAs, and mobile drawer', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const eventTitles = [
-      'JNVP Palair Alumni Meet',
-      'Alumni Medical & Health Camp',
-      'Inter-Batch Sports Meet',
-      'Morning Fitness & Zumba',
-      'Career Guidance & Mentorship',
-      'Grand Cultural Programme',
-      'JNVP Heritage Campus Run'
-    ];
-    for (const title of eventTitles) {
-      expect(screen.getAllByText(title).length).toBeGreaterThanOrEqual(1);
-    }
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }));
+    ['About', 'Events', 'Careers', 'Gallery', 'Memories', 'Announcements', 'Membership'].forEach(
+      (label) => {
+        expect(nav.getByRole('link', { name: label })).toBeInTheDocument();
+      }
+    );
 
-    // Category filter
-    await user.click(screen.getByRole('button', { name: 'Athletics' }));
-    expect(screen.getByText('Inter-Batch Sports Meet')).toBeInTheDocument();
-    expect(screen.getByText('JNVP Heritage Campus Run')).toBeInTheDocument();
-    expect(screen.queryByText('Morning Fitness & Zumba')).not.toBeInTheDocument();
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(header.getByRole('link', { name: 'Join' })).toHaveAttribute('href', '/register');
 
-    // Open poster lightbox
-    const viewButtons = screen.getAllByRole('button', { name: /View Poster/i });
-    await user.click(viewButtons[0]);
+    await user.click(header.getByRole('button', { name: /Open navigation menu/i }));
+    const drawer = within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
+    expect(drawer.getByRole('link', { name: 'Careers' })).toBeInTheDocument();
+    expect(drawer.getByRole('link', { name: 'Memories' })).toBeInTheDocument();
+
+    await user.click(header.getByRole('button', { name: /Close navigation menu/i }));
+    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument();
+  });
+
+  it('renders all 6 homepage sections and interactive Navodaya Diaries reaction buttons', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Hero
+    expect(
+      screen.getByRole('heading', { level: 1, name: /JNV Palair Alumni Association/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Apply for membership/i })).toHaveAttribute(
+      'href',
+      '/register'
+    );
+    expect(screen.getByRole('link', { name: /Member sign in/i })).toHaveAttribute('href', '/login');
+
+    // 2. Navodaya Diaries
+    expect(screen.getByText(/You know you're from JNV Palair when/i)).toBeInTheDocument();
+    const reactButtons = screen.getAllByRole('button', { name: /Same here!/i });
+    expect(reactButtons.length).toBeGreaterThanOrEqual(6);
+    expect(reactButtons[0]).toHaveAttribute('aria-pressed', 'false');
+    await user.click(reactButtons[0]);
+    expect(reactButtons[0]).toHaveAttribute('aria-pressed', 'true');
+
+    // 3. Upcoming events & Announcements split
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Announcements' })).toBeInTheDocument();
+    expect(screen.getByText('JNV Palair Alumni Meet 2026')).toBeInTheDocument();
+
+    // 4. Careers & guidance showcase
+    expect(screen.getByText('Navodayans helping Navodayans')).toBeInTheDocument();
+    expect(screen.getByText('Latest openings from alumni')).toBeInTheDocument();
+    expect(screen.getByText('Rural Health Fellowship (6 months)')).toBeInTheDocument();
+
+    // 5. Membership CTA band
+    expect(screen.getByText('Are you a JNV Palair alumnus?')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'How membership works' })).toHaveAttribute(
+      'href',
+      '/membership/apply'
+    );
+
+    // 6. What members can do + Footer
+    expect(screen.getByText('What members can do')).toBeInTheDocument();
+    expect(screen.getByText('Alumni directory')).toBeInTheDocument();
+    expect(screen.getByText('Digital alumni ID')).toBeInTheDocument();
+    expect(screen.getByText('Verified membership')).toBeInTheDocument();
+    expect(screen.getByText('Privacy first')).toBeInTheDocument();
+
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getByText(/Handcrafted with/i)).toBeInTheDocument();
+    expect(footer.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  it('supports Careers tabs and opportunity type filter pills on /careers', async () => {
+    const user = userEvent.setup();
+    renderRoute('/careers');
+
+    expect(screen.getByRole('heading', { level: 1, name: /Careers & guidance/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Volunteer' }));
+    expect(
+      screen.getByText('Volunteer maths tutors for Navodaya entrance coaching')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Rural Health Fellowship (6 months)')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Requests from members' }));
+    expect(screen.getByText('The requests board is for members')).toBeInTheDocument();
+  });
+
+  it('supports Gallery Albums & Videos/Links tabs on /gallery and Album lightbox', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderRoute('/gallery');
+
+    expect(screen.getByText('Alumni Meet 2025, Palair campus')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Videos & links/i }));
+    expect(screen.getByText('Share a video or folder')).toBeInTheDocument();
+    unmount();
+
+    renderRoute('/gallery/albums/alumni-meet-2025-palair');
+    expect(screen.getByText('Alumni Meet 2025, Palair campus')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /View Alumni Reunion Grand Gathering/i }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: /Close preview/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('renders Gallery tabs (Photos, Memories, Milan 2025 Cloud Albums) with mocked Drive fetch', async () => {
+  it('renders /memories tag filtering and /membership/apply 5-step flow', async () => {
     const user = userEvent.setup();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          files: [
-            { id: 'file-1', name: 'IMG_001.jpg', mimeType: 'image/jpeg' },
-            { id: 'file-2', name: 'IMG_002.jpg', mimeType: 'image/jpeg' }
-          ]
-        })
-      })
+    const { unmount } = renderRoute('/memories');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'The memory wall' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mess & food' }));
+    expect(screen.getByText(/never memorised the class timetable/i)).toBeInTheDocument();
+    unmount();
+
+    renderRoute('/membership/apply');
+    expect(screen.getByRole('heading', { level: 1, name: 'Become a member' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Start my application' })).toHaveAttribute(
+      'href',
+      '/register'
     );
-
-    render(<App />);
-
-    expect(screen.getByText('JNV Palair Main Academic Block')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Memories' }));
-    expect(screen.getByText('14th Batch Alumni Group')).toBeInTheDocument();
-    expect(screen.queryByText('JNV Palair Main Academic Block')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Milan 2025 Cloud Albums' }));
-    expect(screen.getByRole('button', { name: /Day 1/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Day 2/i })).toBeInTheDocument();
-    expect(await screen.findByAltText('IMG_001.jpg')).toBeInTheDocument();
-  });
-
-  it('renders Contact section with phone, email, address, form submission, and 4-pillar footer', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    expect(screen.getByText('+91 81728 16169')).toBeInTheDocument();
-    expect(screen.getByText('jnvpkmmalumnigroup@gmail.com')).toBeInTheDocument();
-    expect(screen.getByText(/Palair Village, Kusumanchi Mandal/i)).toBeInTheDocument();
-
-    await user.type(screen.getByLabelText(/Your Name/i), 'Dinesh Pallepogu');
-    await user.type(screen.getByLabelText(/Batch Year/i), '2000');
-    await user.type(screen.getByLabelText(/Email Address/i), 'dinesh@example.com');
-    await user.type(screen.getByLabelText(/Message/i), 'Excited for the alumni meet!');
-    await user.click(screen.getByRole('button', { name: /Send Message/i }));
-
-    expect(await screen.findByText(/Thank you for reaching out/i)).toBeInTheDocument();
-
-    // 4-pillar footer
-    expect(screen.getByText('Support Our School')).toBeInTheDocument();
-    expect(screen.getByText('Network with Alumni')).toBeInTheDocument();
-    expect(screen.getByText('Grow Your Career')).toBeInTheDocument();
-    expect(screen.getByText('Give Back')).toBeInTheDocument();
   });
 });

@@ -217,7 +217,7 @@ describe('JNVP Portal Flows (Auth, Onboarding, Directory, Approvals, Events, Abo
 
   it('renders /about with Bye-Laws & Registration Certificate PDFs, /announcements, /privacy, and /404', () => {
     const { unmount } = renderAt('/about');
-    expect(screen.getByRole('link', { name: /Bye-Laws/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /View Association Bye-Laws/i })).toHaveAttribute(
       'href',
       '/assets/gallery/BYE-LAWS OF ALUMNI.pdf'
     );
@@ -228,8 +228,8 @@ describe('JNVP Portal Flows (Auth, Onboarding, Directory, Approvals, Events, Abo
     unmount();
 
     const { unmount: unmountAnn } = renderAt('/announcements');
-    expect(screen.getByRole('heading', { name: /News & Announcements/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Join WhatsApp Channel/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Association announcements/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/Official announcement/i).length).toBeGreaterThanOrEqual(1);
     unmountAnn();
 
     const { unmount: unmountPriv } = renderAt('/privacy');
