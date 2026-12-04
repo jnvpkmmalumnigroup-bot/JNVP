@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { label: 'Gallery', to: '/gallery' },
   { label: 'Memories', to: '/memories' },
   { label: 'Announcements', to: '/announcements' },
+  { label: 'Give Back', to: '/give-back' },
   { label: 'Membership', to: '/membership/apply' }
 ];
 
@@ -51,7 +52,7 @@ export default function Layout({ children }) {
       }, 60);
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     return undefined;
   }, [location.pathname, location.hash]);
 
@@ -253,6 +254,9 @@ export default function Layout({ children }) {
               <li>
                 <Link to="/announcements">Announcements</Link>
               </li>
+              <li>
+                <Link to="/give-back">Give Back</Link>
+              </li>
             </ul>
           </div>
 
@@ -280,7 +284,8 @@ export default function Layout({ children }) {
             </span>
             <span className="footer-handcrafted">
               Handcrafted with{' '}
-              <Heart size={13} className="footer-heart" aria-hidden="true" /> by Navodayans, for
+              <Heart size={13} className="footer-heart" aria-hidden="true" />
+              <span className="visually-hidden">love</span> by Navodayans, for
               Navodayans
             </span>
           </div>

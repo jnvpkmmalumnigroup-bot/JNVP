@@ -120,7 +120,7 @@ export default function OnboardingPage() {
 
               <div className="portal-grid-2">
                 <div className="portal-field">
-                  <label htmlFor="batch_year">Batch Year *</label>
+                  <label htmlFor="batch_year">Batch (Admission Year) *</label>
                   <select
                     id="batch_year"
                     className="portal-select"

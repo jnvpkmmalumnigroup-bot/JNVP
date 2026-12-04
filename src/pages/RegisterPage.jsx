@@ -181,7 +181,7 @@ export default function RegisterPage() {
               <legend className="fieldset-legend">Alumni details</legend>
               <div>
                 <label htmlFor="regBatch" className="label">
-                  Batch (passing-out year) *
+                  Batch (admission year) *
                 </label>
                 <select
                   id="regBatch"
@@ -191,7 +191,7 @@ export default function RegisterPage() {
                 >
                   {[...BATCH_YEARS].reverse().map((yr) => (
                     <option key={yr} value={yr}>
-                      {yr}
+                      {yr} (Batch {yr - 1986})
                     </option>
                   ))}
                 </select>

@@ -479,25 +479,82 @@ export const SEED_GALLERIES = [
 
 export const OFFICE_BEARERS = [
   {
-    name: 'President',
-    role: 'Executive Committee President',
-    batch: 'Senior Alumni Leadership',
-    photo: '/assets/gallery/Papaiah.jpg',
-    bio: 'Guiding the Association’s vision to strengthen campus mentorship, student scholarships, and alumni unity.'
+    name: 'Kokya Naik',
+    role: 'President',
+    batch: '7th Batch',
+    photo: '/assets/office-bearers/kokya-naik.jpeg'
   },
   {
-    name: 'General Secretary',
-    role: 'General Secretary & Co-Administrator',
-    batch: 'Executive Committee',
-    photo: '/assets/gallery/Nagesh_Alumni.jpg',
-    bio: 'Coordinating batch representatives across 35+ batches and overseeing annual reunion operations.'
+    name: 'Y. Radhakrishna',
+    role: 'General Secretary',
+    batch: '14th Batch',
+    photo: '/assets/office-bearers/y-radhakrishna.jpeg'
   },
   {
-    name: 'Treasurer & Secretary',
-    role: 'Secretary & Governance Lead',
-    batch: 'Executive Committee',
-    photo: '/assets/gallery/RaviKumar.jpg',
-    bio: 'Ensuring transparent society governance, official registration compliance, and member outreach.'
+    name: 'A. Ramesh',
+    role: 'Treasurer',
+    batch: '14th Batch',
+    photo: '/assets/office-bearers/a-ramesh.jpeg'
+  },
+  {
+    name: 'K. Praveen',
+    role: 'Vice President – Senior',
+    batch: '4th Batch',
+    photo: '/assets/office-bearers/k-praveen.jpeg'
+  },
+  {
+    name: 'B. Santhosh',
+    role: 'Vice President – Junior',
+    batch: '17th Batch',
+    photo: '/assets/office-bearers/b-santhosh.jpeg'
+  },
+  {
+    name: 'Dr. Y. Hemalatha',
+    role: 'Vice President – Women',
+    batch: '5th Batch',
+    photo: '/assets/office-bearers/dr-y-hemalatha.jpeg'
+  },
+  {
+    name: 'Prathibha',
+    role: 'Secretary – Women Welfare & Coordination',
+    batch: '9th Batch',
+    photo: '/assets/office-bearers/prathibha.jpeg'
+  },
+  {
+    name: 'K. Varaprasad',
+    role: 'Secretary – Employment Support',
+    batch: '10th Batch',
+    photo: '/assets/office-bearers/k-varaprasad.jpeg'
+  },
+  {
+    name: 'J. Govardhan Reddy',
+    role: 'Secretary – Business Support',
+    batch: '11th Batch',
+    photo: '/assets/office-bearers/j-govardhan-reddy.jpeg'
+  },
+  {
+    name: 'P. Dinesh',
+    role: 'Secretary – Media & Entertainment',
+    batch: '16th Batch',
+    photo: '/assets/office-bearers/p-dinesh.jpeg'
+  },
+  {
+    name: 'P. Sai Kumar',
+    role: 'Secretary – Networking & Technical',
+    batch: '19th Batch',
+    photo: '/assets/office-bearers/p-sai-kumar.jpeg'
+  },
+  {
+    name: 'Dr. Indu Bhargavi',
+    role: 'Secretary – Social, Health & PR',
+    batch: '21st Batch',
+    photo: '/assets/office-bearers/dr-indu-bhargavi.jpeg'
+  },
+  {
+    name: 'Dr. B. Sahaja',
+    role: 'Secretary – Education Support',
+    batch: '26th Batch',
+    photo: '/assets/office-bearers/dr-b-sahaja.jpeg'
   }
 ];
 

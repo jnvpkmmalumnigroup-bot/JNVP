@@ -16,6 +16,7 @@ import GalleryPage from './pages/GalleryPage';
 import AlbumDetailPage from './pages/AlbumDetailPage';
 import MemoriesPage from './pages/MemoriesPage';
 import AnnouncementsPage from './pages/AnnouncementsPage';
+import GiveBackPage from './pages/GiveBackPage';
 import MembershipPage from './pages/MembershipPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -43,6 +44,7 @@ export function AppRoutes() {
         <Route path="/gallery/albums/:id" element={<AlbumDetailPage />} />
         <Route path="/memories" element={<MemoriesPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
+        <Route path="/give-back" element={<GiveBackPage />} />
         <Route path="/membership/apply" element={<MembershipPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

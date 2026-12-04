@@ -27,11 +27,18 @@ describe('JNVP Alumni Portal — Reference UI Regression Suite', () => {
     render(<App />);
 
     const nav = within(screen.getByRole('navigation', { name: 'Main' }));
-    ['About', 'Events', 'Careers', 'Gallery', 'Memories', 'Announcements', 'Membership'].forEach(
-      (label) => {
-        expect(nav.getByRole('link', { name: label })).toBeInTheDocument();
-      }
-    );
+    [
+      'About',
+      'Events',
+      'Careers',
+      'Gallery',
+      'Memories',
+      'Announcements',
+      'Give Back',
+      'Membership'
+    ].forEach((label) => {
+      expect(nav.getByRole('link', { name: label })).toBeInTheDocument();
+    });
 
     const header = within(screen.getByRole('banner'));
     expect(header.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
